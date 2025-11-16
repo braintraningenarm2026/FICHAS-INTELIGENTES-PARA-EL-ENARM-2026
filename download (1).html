@@ -1,0 +1,1558 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRAINTRAINING ENARM 2026 - Alzheimer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .card-flip {
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        .card-flip.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        .badge-gold {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+        .draggable {
+            cursor: grab;
+        }
+        .draggable:active {
+            cursor: grabbing;
+        }
+        .drop-zone {
+            min-height: 60px;
+            transition: all 0.3s;
+        }
+        .drop-zone.drag-over {
+            background-color: #e0e7ff;
+            border-color: #667eea;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+    </style>
+<script defer data-domain="alzheimer.tiiny.site" src="https://analytics.tiiny.site/js/plausible.js"></script></head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-2xl">
+        <div class="container mx-auto px-4 py-6">
+            <h1 class="text-4xl font-bold text-center mb-2">🧠 BRAINTRAINING ENARM 2026</h1>
+            <p class="text-center text-xl opacity-90">Enfermedad de Alzheimer</p>
+            <div class="mt-4 flex justify-center items-center gap-6">
+                <div class="bg-white bg-opacity-20 rounded-lg px-4 py-2">
+                    <span class="text-sm">Puntos: </span>
+                    <span id="totalPoints" class="text-2xl font-bold">0</span>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg px-4 py-2">
+                    <span class="text-sm">Progreso: </span>
+                    <span id="progressPercent" class="text-2xl font-bold">0%</span>
+                </div>
+            </div>
+            <div class="w-full bg-white bg-opacity-30 rounded-full h-3 mt-4">
+                <div id="progressBar" class="progress-bar bg-yellow-400 h-3 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex overflow-x-auto py-3 gap-2" id="navTabs">
+                <button onclick="showTab('resumen')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">📄 Resumen</button>
+                <button onclick="showTab('flashcards')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">🔖 Flashcards</button>
+                <button onclick="showTab('quiz')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">📝 Quiz</button>
+                <button onclick="showTab('casos')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">👥 Casos Clínicos</button>
+                <button onclick="showTab('memoria')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">🎮 Memoria</button>
+                <button onclick="showTab('arbol')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">🌳 Árbol Decisiones</button>
+                <button onclick="showTab('diferencial')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">🎯 Dx Diferencial</button>
+                <button onclick="showTab('cronometrado')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">⏱️ Cronometrado</button>
+                <button onclick="showTab('verdadero')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">✅ V/F</button>
+                <button onclick="showTab('tablas')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">📊 Tablas</button>
+                <button onclick="showTab('progresivo')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">🎪 Caso Progresivo</button>
+                <button onclick="showTab('protocolo')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">📋 Protocolo</button>
+                <button onclick="showTab('logros')" class="tab-button whitespace-nowrap px-4 py-2 rounded-lg font-semibold transition">🏆 Logros</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Resumen -->
+        <div id="resumen" class="tab-content">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">📄 Resumen: Enfermedad de Alzheimer</h2>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-blue-50 rounded-xl p-6 border-l-4 border-blue-600">
+                        <h3 class="text-xl font-bold text-blue-700 mb-3">🔬 Definición</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Demencia neurodegenerativa progresiva caracterizada por amnesia episódica como síntoma inicial, 
+                            asociada a deterioro cognitivo que interfiere con actividades de la vida diaria. Causa más común 
+                            de demencia (60-70%).
+                        </p>
+                    </div>
+
+                    <div class="bg-purple-50 rounded-xl p-6 border-l-4 border-purple-600">
+                        <h3 class="text-xl font-bold text-purple-700 mb-3">🧬 Fisiopatología</h3>
+                        <ul class="text-gray-700 space-y-2">
+                            <li><strong>• Placas β-amiloide:</strong> Depósito extracelular (Aβ42↓ en LCR)</li>
+                            <li><strong>• Ovillos neurofibrilares:</strong> Tau hiperfosforilada (p-tau↑)</li>
+                            <li><strong>• Neurodegeneración:</strong> Pérdida neuronal (t-tau↑)</li>
+                            <li><strong>• Déficit colinérgico:</strong> Base del tratamiento</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-green-50 rounded-xl p-6 border-l-4 border-green-600">
+                        <h3 class="text-xl font-bold text-green-700 mb-3">🎯 Manifestaciones Clínicas</h3>
+                        <ul class="text-gray-700 space-y-2">
+                            <li><strong>• Amnesia episódica:</strong> Olvido eventos recientes, conversaciones</li>
+                            <li><strong>• Desorientación espacial:</strong> Perderse en rutas familiares</li>
+                            <li><strong>• Anomia:</strong> Dificultad recordar nombres</li>
+                            <li><strong>• Apraxia:</strong> Dificultad tareas motoras complejas</li>
+                            <li><strong>• Agnosia:</strong> No reconocer objetos/personas</li>
+                            <li><strong>• Síntomas conductuales:</strong> Agitación, apatía, psicosis</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-yellow-50 rounded-xl p-6 border-l-4 border-yellow-600">
+                        <h3 class="text-xl font-bold text-yellow-700 mb-3">📊 Estadios (MMSE)</h3>
+                        <ul class="text-gray-700 space-y-2">
+                            <li><strong>• Leve:</strong> MMSE 20-24 (interferencia instrumental)</li>
+                            <li><strong>• Moderado:</strong> MMSE 10-19 (dependencia AVD básicas)</li>
+                            <li><strong>• Severo:</strong> MMSE <10 (dependencia total)</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-red-50 rounded-xl p-6 border-l-4 border-red-600 md:col-span-2">
+                        <h3 class="text-xl font-bold text-red-700 mb-3">🔬 Biomarcadores (Sistema ATN)</h3>
+                        <div class="grid md:grid-cols-3 gap-4 mt-3">
+                            <div class="bg-white p-4 rounded-lg">
+                                <h4 class="font-bold text-red-600 mb-2">A - Amiloide</h4>
+                                <p><strong>LCR:</strong> Aβ42 ↓</p>
+                                <p><strong>PET:</strong> Captación amiloide ↑</p>
+                                <p><strong>Plasma:</strong> Aβ42/40 ↓</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg">
+                                <h4 class="font-bold text-red-600 mb-2">T - Tau</h4>
+                                <p><strong>LCR:</strong> p-tau ↑</p>
+                                <p><strong>PET:</strong> Captación tau ↑</p>
+                                <p><strong>Plasma:</strong> p-tau217 ↑</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg">
+                                <h4 class="font-bold text-red-600 mb-2">N - Neurodegeneración</h4>
+                                <p><strong>LCR:</strong> t-tau ↑</p>
+                                <p><strong>RM:</strong> Atrofia hipocampal</p>
+                                <p><strong>Plasma:</strong> NfL ↑</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50 rounded-xl p-6 border-l-4 border-indigo-600 md:col-span-2">
+                        <h3 class="text-xl font-bold text-indigo-700 mb-3">💊 Tratamiento Farmacológico</h3>
+                        <div class="space-y-3">
+                            <div class="bg-white p-4 rounded-lg">
+                                <h4 class="font-bold text-indigo-600 mb-2">EA Leve-Moderada (Primera línea)</h4>
+                                <ul class="space-y-1 text-gray-700">
+                                    <li><strong>• Donepezilo:</strong> 5-10 mg/día nocturno (mejor adherencia)</li>
+                                    <li><strong>• Rivastigmina:</strong> 3-12 mg/día BID o parche 9.5-13.3 mg/24h</li>
+                                    <li><strong>• Galantamina:</strong> 8-24 mg/día BID</li>
+                                    <li><strong>Mecanismo:</strong> Inhibidores acetilcolinesterasa (↑transmisión colinérgica)</li>
+                                    <li><strong>Beneficio:</strong> Mejora 2-3 puntos MMSE, retrasa declive 6-12 meses</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg">
+                                <h4 class="font-bold text-indigo-600 mb-2">EA Moderada-Severa</h4>
+                                <ul class="space-y-1 text-gray-700">
+                                    <li><strong>• Memantina:</strong> 10-20 mg/día (antagonista NMDA)</li>
+                                    <li><strong>• Combinación:</strong> IAChE + Memantina (superior a monoterapia)</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg">
+                                <h4 class="font-bold text-indigo-600 mb-2">Terapias Anti-Amiloide (2023-2024)</h4>
+                                <ul class="space-y-1 text-gray-700">
+                                    <li><strong>• Lecanemab:</strong> 10 mg/kg IV c/2 semanas, reduce declive 27%, ARIA-E 12.6%</li>
+                                    <li><strong>• Donanemab:</strong> Reduce declive 35% (tau bajo), ARIA-E 24%</li>
+                                    <li><strong>Indicación:</strong> EA leve con biomarcadores confirmados</li>
+                                    <li><strong>Monitoreo:</strong> RM pre-infusión, 5ta, 14ta dosis (detectar ARIA)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-pink-50 rounded-xl p-6 border-l-4 border-pink-600">
+                        <h3 class="text-xl font-bold text-pink-700 mb-3">🧬 Factores de Riesgo</h3>
+                        <ul class="text-gray-700 space-y-2">
+                            <li><strong>• Edad:</strong> >65 años (riesgo duplica cada 5 años)</li>
+                            <li><strong>• Genético:</strong> APOE ε4 (heterocigoto 3x, homocigoto 15x)</li>
+                            <li><strong>• Familiar:</strong> PSEN1, PSEN2, APP (AD <5%)</li>
+                            <li><strong>• Vascular:</strong> HTA, DM, dislipidemia</li>
+                            <li><strong>• Estilo vida:</strong> Sedentarismo, bajo nivel educativo</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-teal-50 rounded-xl p-6 border-l-4 border-teal-600">
+                        <h3 class="text-xl font-bold text-teal-700 mb-3">🔍 Neuroimagen</h3>
+                        <ul class="text-gray-700 space-y-2">
+                            <li><strong>• RM estructural:</strong> Atrofia hipocampal bilateral, temporoparietal</li>
+                            <li><strong>• PET-FDG:</strong> Hipometabolismo temporoparietal</li>
+                            <li><strong>• PET amiloide:</strong> Captación cortical difusa</li>
+                            <li><strong>• PET tau:</strong> Patrón Braak (temporal→parietal)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button onclick="completeActivity('resumen'); addPoints(10)" class="mt-6 bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-3 rounded-xl font-bold hover:shadow-lg transition">
+                    ✅ Marcar como Completado (+10 puntos)
+                </button>
+            </div>
+        </div>
+
+        <!-- Flashcards -->
+        <div id="flashcards" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">🔖 Flashcards - Alzheimer</h2>
+                <p class="text-gray-600 mb-6">Haz clic en las tarjetas para voltearlas y revelar la respuesta</p>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="flashcardsContainer"></div>
+                
+                <button onclick="completeActivity('flashcards'); addPoints(20)" class="mt-6 bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-3 rounded-xl font-bold hover:shadow-lg transition">
+                    ✅ Completar Flashcards (+20 puntos)
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div id="quiz" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">📝 Quiz ENARM - Alzheimer</h2>
+                <div id="quizContainer"></div>
+            </div>
+        </div>
+
+        <!-- Casos Clínicos -->
+        <div id="casos" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">👥 Casos Clínicos - Alzheimer</h2>
+                <div id="casosContainer"></div>
+            </div>
+        </div>
+
+        <!-- Juego de Memoria -->
+        <div id="memoria" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">🎮 Juego de Memoria</h2>
+                <p class="text-gray-600 mb-4">Empareja los conceptos relacionados con Alzheimer</p>
+                <div class="mb-4 flex justify-between items-center">
+                    <span class="text-lg font-semibold">Parejas encontradas: <span id="matchCount">0</span>/10</span>
+                    <span class="text-lg font-semibold">Intentos: <span id="attemptCount">0</span></span>
+                </div>
+                <div id="memoryGame" class="grid grid-cols-4 md:grid-cols-5 gap-3"></div>
+                <button onclick="resetMemoryGame()" class="mt-6 bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition">
+                    🔄 Reiniciar Juego
+                </button>
+            </div>
+        </div>
+
+        <!-- Árbol de Decisiones -->
+        <div id="arbol" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">🌳 Árbol de Decisiones Diagnósticas</h2>
+                <div id="decisionTree"></div>
+            </div>
+        </div>
+
+        <!-- Diagnóstico Diferencial -->
+        <div id="diferencial" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">🎯 Diagnóstico Diferencial</h2>
+                <p class="text-gray-600 mb-6">Arrastra y ordena por probabilidad diagnóstica (más probable arriba)</p>
+                
+                <div class="bg-blue-50 rounded-xl p-6 mb-6">
+                    <h3 class="text-xl font-bold text-blue-700 mb-3">Caso Clínico:</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        Mujer de 72 años con olvidos progresivos de 18 meses de evolución. Olvida conversaciones recientes, 
+                        repite preguntas, extravía objetos. Se perdió regresando del supermercado. Preserva independencia 
+                        para AVD básicas pero requiere ayuda con medicamentos y finanzas. MMSE: 22/30. Sin depresión, 
+                        ACV ni trauma previo.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-700 mb-3">Opciones Diagnósticas (arrastra):</h3>
+                        <div id="diagnosisOptions" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-700 mb-3">Tu Orden (suelta aquí):</h3>
+                        <div id="diagnosisOrder" class="drop-zone border-3 border-dashed border-gray-300 rounded-xl p-4 space-y-2 min-h-80"></div>
+                        <button onclick="checkDiagnosisOrder()" class="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition w-full">
+                            ✅ Verificar Orden
+                        </button>
+                    </div>
+                </div>
+                <div id="diagnosisResult" class="mt-4"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Cronometrado -->
+        <div id="cronometrado" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">⏱️ Quiz Cronometrado ENARM</h2>
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
+                    <p class="text-yellow-800 font-semibold">⚠️ Simula el ENARM: 5 preguntas en 10 minutos</p>
+                </div>
+                
+                <div class="flex justify-between items-center mb-6">
+                    <div class="text-2xl font-bold text-indigo-700">
+                        Tiempo restante: <span id="timerDisplay" class="text-red-600">10:00</span>
+                    </div>
+                    <div class="text-xl font-semibold">
+                        Pregunta <span id="timedCurrentQ">1</span> de 5
+                    </div>
+                </div>
+                
+                <div id="timedQuizContainer"></div>
+                
+                <button id="startTimedQuiz" onclick="startTimedQuiz()" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl font-bold hover:shadow-lg transition">
+                    ▶️ Iniciar Quiz Cronometrado
+                </button>
+            </div>
+        </div>
+
+        <!-- Verdadero/Falso -->
+        <div id="verdadero" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">✅ Verdadero o Falso</h2>
+                <div class="mb-6 flex justify-between items-center">
+                    <span class="text-xl font-semibold">Racha actual: <span id="streakCount" class="text-green-600">0</span> 🔥</span>
+                    <span class="text-xl font-semibold">Correctas: <span id="correctCount">0</span>/20</span>
+                </div>
+                <div id="truefalseContainer"></div>
+            </div>
+        </div>
+
+        <!-- Tablas Comparativas -->
+        <div id="tablas" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">📊 Tabla Comparativa - Completa los espacios</h2>
+                <p class="text-gray-600 mb-6">Completa las casillas vacías de la tabla</p>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-gray-300">
+                        <thead class="bg-indigo-600 text-white">
+                            <tr>
+                                <th class="border border-gray-300 p-3">Característica</th>
+                                <th class="border border-gray-300 p-3">Alzheimer</th>
+                                <th class="border border-gray-300 p-3">DFT</th>
+                                <th class="border border-gray-300 p-3">Demencia Cuerpos Lewy</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                
+                <button onclick="checkTable()" class="mt-6 bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition">
+                    ✅ Verificar Respuestas
+                </button>
+                <div id="tableResult" class="mt-4"></div>
+            </div>
+        </div>
+
+        <!-- Caso Progresivo -->
+        <div id="progresivo" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">🎪 Caso Clínico Progresivo</h2>
+                <p class="text-gray-600 mb-6">Tus decisiones afectarán la evolución del paciente</p>
+                <div id="progressiveCaseContainer"></div>
+            </div>
+        </div>
+
+        <!-- Protocolo -->
+        <div id="protocolo" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">📋 Ordena el Protocolo Diagnóstico</h2>
+                <p class="text-gray-600 mb-6">Arrastra los pasos en el orden correcto del abordaje diagnóstico</p>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-700 mb-3">Pasos disponibles:</h3>
+                        <div id="protocolSteps" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-700 mb-3">Orden correcto:</h3>
+                        <div id="protocolOrder" class="drop-zone border-3 border-dashed border-gray-300 rounded-xl p-4 space-y-2 min-h-96"></div>
+                        <button onclick="checkProtocol()" class="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition w-full">
+                            ✅ Verificar Orden
+                        </button>
+                    </div>
+                </div>
+                <div id="protocolResult" class="mt-4"></div>
+            </div>
+        </div>
+
+        <!-- Logros -->
+        <div id="logros" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">🏆 Tus Logros y Estadísticas</h2>
+                
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-xl p-6 text-white text-center">
+                        <div class="text-5xl mb-2">🏆</div>
+                        <div class="text-3xl font-bold" id="totalPointsDisplay">0</div>
+                        <div class="text-sm opacity-90">Puntos Totales</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-400 to-green-600 rounded-xl p-6 text-white text-center">
+                        <div class="text-5xl mb-2">✅</div>
+                        <div class="text-3xl font-bold" id="completedActivities">0</div>
+                        <div class="text-sm opacity-90">Actividades Completadas</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl p-6 text-white text-center">
+                        <div class="text-5xl mb-2">📈</div>
+                        <div class="text-3xl font-bold" id="progressPercentDisplay">0%</div>
+                        <div class="text-sm opacity-90">Progreso Global</div>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">🎖️ Badges Desbloqueados</h3>
+                <div id="badgesContainer" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ===== SISTEMA DE PUNTOS Y PROGRESO =====
+        let points = 0;
+        let completedActivitiesSet = new Set();
+        const totalActivities = 13;
+
+        const badges = [
+            { id: 'starter', name: 'Principiante', icon: '🌟', requirement: 10, desc: '10 puntos' },
+            { id: 'learner', name: 'Estudiante', icon: '📚', requirement: 50, desc: '50 puntos' },
+            { id: 'expert', name: 'Experto', icon: '🎓', requirement: 100, desc: '100 puntos' },
+            { id: 'master', name: 'Maestro', icon: '👨‍⚕️', requirement: 200, desc: '200 puntos' },
+            { id: 'complete5', name: 'Dedicado', icon: '💪', requirement: 5, desc: '5 actividades', type: 'activities' },
+            { id: 'complete10', name: 'Completo', icon: '🏅', requirement: 10, desc: '10 actividades', type: 'activities' },
+            { id: 'perfectQuiz', name: 'Perfecto', icon: '💯', requirement: 1, desc: 'Quiz perfecto', type: 'special' },
+            { id: 'speedster', name: 'Veloz', icon: '⚡', requirement: 1, desc: 'Quiz cronometrado', type: 'special' }
+        ];
+
+        function addPoints(amount) {
+            points += amount;
+            updateDisplay();
+            checkBadges();
+        }
+
+        function completeActivity(activityName) {
+            if (!completedActivitiesSet.has(activityName)) {
+                completedActivitiesSet.add(activityName);
+                updateDisplay();
+                checkBadges();
+                showNotification(`✅ ¡Actividad completada! +${activityName === 'resumen' ? 10 : 20} puntos`);
+            }
+        }
+
+        function updateDisplay() {
+            const progress = (completedActivitiesSet.size / totalActivities) * 100;
+            document.getElementById('totalPoints').textContent = points;
+            document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('totalPointsDisplay').textContent = points;
+            document.getElementById('completedActivities').textContent = completedActivitiesSet.size;
+            document.getElementById('progressPercentDisplay').textContent = Math.round(progress) + '%';
+        }
+
+        function checkBadges() {
+            const container = document.getElementById('badgesContainer');
+            container.innerHTML = '';
+            badges.forEach(badge => {
+                let unlocked = false;
+                if (badge.type === 'activities') {
+                    unlocked = completedActivitiesSet.size >= badge.requirement;
+                } else if (badge.type === 'special') {
+                    unlocked = localStorage.getItem(badge.id) === 'true';
+                } else {
+                    unlocked = points >= badge.requirement;
+                }
+                
+                container.innerHTML += `
+                    <div class="bg-gradient-to-br ${unlocked ? 'from-yellow-400 to-yellow-600' : 'from-gray-300 to-gray-400'} rounded-xl p-4 text-center ${unlocked ? 'badge-gold' : 'opacity-50'}">
+                        <div class="text-4xl mb-2">${badge.icon}</div>
+                        <div class="text-white font-bold">${badge.name}</div>
+                        <div class="text-xs text-white opacity-90">${badge.desc}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-xl z-50 animate-bounce';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        // ===== NAVEGACIÓN =====
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.getElementById(tabName).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('tab-active', 'bg-gray-200');
+                btn.classList.add('bg-gray-200');
+            });
+            event.target.classList.remove('bg-gray-200');
+            event.target.classList.add('tab-active');
+        }
+
+        // ===== FLASHCARDS =====
+        const flashcardsData = [
+            { front: 'Síntoma inicial más característico de Alzheimer', back: 'Amnesia episódica (olvido de eventos recientes, conversaciones, citas)' },
+            { front: 'Biomarcador LCR: Aβ42 en Alzheimer', back: '↓ Disminuido (depósito extracelular en cerebro)' },
+            { front: 'Biomarcador LCR: p-tau en Alzheimer', back: '↑ Aumentado (ovillos neurofibrilares)' },
+            { front: 'Biomarcador LCR: t-tau en Alzheimer', back: '↑ Aumentado (marcador daño neuronal)' },
+            { front: 'MMSE en Alzheimer leve', back: '20-24 puntos' },
+            { front: 'MMSE en Alzheimer moderado', back: '10-19 puntos' },
+            { front: 'MMSE en Alzheimer severo', back: '<10 puntos' },
+            { front: 'Tratamiento primera línea EA leve-moderada', back: 'Inhibidores acetilcolinesterasa (Donepezilo, Rivastigmina, Galantamina)' },
+            { front: 'Dosis inicial de Donepezilo', back: '5 mg/día nocturno × 4-6 semanas, luego 10 mg/día' },
+            { front: 'Indicación de Memantina', back: 'EA moderada-severa o combinada con IAChE' },
+            { front: 'Mecanismo de Memantina', back: 'Antagonista receptor NMDA' },
+            { front: 'Atrofia característica en RM de Alzheimer', back: 'Atrofia hipocampal bilateral + temporoparietal' },
+            { front: 'Patrón PET-FDG en Alzheimer', back: 'Hipometabolismo temporoparietal' },
+            { front: 'Lecanemab: dosis', back: '10 mg/kg IV cada 2 semanas' },
+            { front: 'Lecanemab: eficacia', back: 'Reduce declive cognitivo 27% a 18 meses' },
+            { front: 'ARIA-E con Lecanemab', back: '12.6% (edema/efusión cerebral)' },
+            { front: 'Mayor riesgo ARIA con Lecanemab', back: 'APOE ε4/ε4 homocigotos (30% vs 10%)' },
+            { front: 'Factor de riesgo genético más importante', back: 'APOE ε4 (heterocigoto 3x, homocigoto 15x riesgo)' },
+            { front: 'Genes autosómicos dominantes EA familiar', back: 'PSEN1, PSEN2, APP (<5% casos)' },
+            { front: 'Diferencia clave: Alzheimer vs DCL', back: 'DCL: quejas cognitivas SIN interferencia funcional significativa' },
+            { front: 'Síndrome de Down y Alzheimer: riesgo', back: '>90% desarrollan EA a los 60 años (gen APP triplicado)' },
+            { front: 'Efectos adversos inhibidores acetilcolinesterasa', back: 'Náusea, diarrea, bradicardia (precaución en bloqueos cardíacos)' }
+        ];
+
+        function createFlashcards() {
+            const container = document.getElementById('flashcardsContainer');
+            flashcardsData.forEach((card, index) => {
+                container.innerHTML += `
+                    <div class="cursor-pointer h-48" onclick="flipCard(${index})">
+                        <div id="card${index}" class="card-flip relative h-full bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg p-6">
+                            <div class="card-front flex items-center justify-center text-white text-center font-bold text-lg">
+                                ${card.front}
+                            </div>
+                            <div class="card-back flex items-center justify-center text-white text-center p-4 bg-gradient-to-br from-purple-600 to-pink-600 rounded-xl">
+                                ${card.back}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function flipCard(index) {
+            document.getElementById(`card${index}`).classList.toggle('flipped');
+        }
+
+        // ===== QUIZ =====
+        const quizData = [
+            {
+                question: 'Mujer de 72 años con olvidos de 18 meses, repite preguntas, se perdió en ruta habitual, requiere ayuda con medicamentos. MMSE: 22/30. ¿Diagnóstico?',
+                options: [
+                    'Deterioro cognitivo leve amnésico',
+                    'Enfermedad de Alzheimer leve',
+                    'Depresión con pseudodemencia',
+                    'Demencia vascular'
+                ],
+                correct: 1,
+                explanation: 'EA leve: amnesia episódica + desorientación espacial + interferencia funcional instrumental + MMSE 20-24. Diferencia con DCL: en DCL hay quejas cognitivas pero sin interferencia funcional significativa.'
+            },
+            {
+                question: 'Paciente con EA confirmada. ¿Perfil LCR esperado?',
+                options: [
+                    'Aβ42 ↑, p-tau ↓, t-tau ↓',
+                    'Aβ42 ↓, p-tau ↑, t-tau ↑',
+                    'Todos normales',
+                    'Aβ42 normal, p-tau ↑↑↑'
+                ],
+                correct: 1,
+                explanation: 'Sistema ATN en EA: (A) Aβ42↓ (depósito extracelular), (T) p-tau↑ (ovillos neurofibrilares), (N) t-tau↑ (daño neuronal). Sensibilidad/especificidad >85-90%.'
+            },
+            {
+                question: 'Mujer de 74 años con EA leve diagnósticada (MMSE 22/30), biomarcadores confirmados. ¿Tratamiento primera línea?',
+                options: [
+                    'Memantina 20 mg/día',
+                    'Donepezilo 5-10 mg/día',
+                    'Lecanemab 10 mg/kg IV',
+                    'Ginkgo biloba 120 mg BID'
+                ],
+                correct: 1,
+                explanation: 'EA leve-moderada: Inhibidores acetilcolinesterasa primera línea. Donepezilo 5 mg/día × 4-6 semanas, luego 10 mg/día. Mejora 2-3 puntos MMSE, retrasa declive 6-12 meses.'
+            },
+            {
+                question: 'Hombre de 76 años con EA moderada (MMSE 16/30) en donepezilo. Presenta agitación vespertina, deambulación nocturna. ¿Manejo más apropiado?',
+                options: [
+                    'Continuar solo donepezilo',
+                    'Agregar memantina + manejo conductual no farmacológico',
+                    'Suspender donepezilo, iniciar haloperidol',
+                    'Solo medidas no farmacológicas'
+                ],
+                correct: 1,
+                explanation: 'EA moderada: continuar IAChE + agregar memantina (10-20 mg/día). Combinación superior a monoterapia. Síntomas conductuales: PRIMERO medidas no farmacológicas. Evitar antipsicóticos típicos (riesgo ACV, mortalidad).'
+            },
+            {
+                question: 'Mujer de 68 años con EA leve, PET amiloide+, APOE ε4/ε4. Candidata para lecanemab. ¿Información correcta?',
+                options: [
+                    'Reduce declive 27% a 18 meses; ARIA-E 12.6%, mayor riesgo en APOE ε4/ε4; requiere RM monitoreo',
+                    'Cura el Alzheimer; sin riesgos',
+                    'Solo para EA severa; sin monitoreo',
+                    'Aumenta amiloide; contraproducente'
+                ],
+                correct: 0,
+                explanation: 'Lecanemab: reduce declive 27%, ARIA-E 12.6% (mayor en APOE ε4/ε4: 30%). Requiere RM pre-infusión, 5ta, 14ta dosis. Indicación: EA leve con biomarcadores confirmados.'
+            }
+        ];
+
+        function createQuiz() {
+            const container = document.getElementById('quizContainer');
+            quizData.forEach((q, idx) => {
+                container.innerHTML += `
+                    <div class="mb-8 bg-gray-50 rounded-xl p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Pregunta ${idx + 1}:</h3>
+                        <p class="text-gray-700 mb-4">${q.question}</p>
+                        <div class="space-y-2">
+                            ${q.options.map((opt, i) => `
+                                <label class="flex items-center p-3 bg-white rounded-lg hover:bg-indigo-50 cursor-pointer transition border-2 border-transparent hover:border-indigo-300">
+                                    <input type="radio" name="q${idx}" value="${i}" class="mr-3" onchange="checkQuiz(${idx}, ${i})">
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div id="result${idx}" class="mt-4 hidden"></div>
+                    </div>
+                `;
+            });
+        }
+
+        let quizCorrect = 0;
+        function checkQuiz(qIndex, answer) {
+            const result = document.getElementById(`result${qIndex}`);
+            const correct = quizData[qIndex].correct;
+            result.classList.remove('hidden');
+            
+            if (answer === correct) {
+                result.className = 'mt-4 p-4 bg-green-100 border-l-4 border-green-500 rounded';
+                result.innerHTML = `<p class="text-green-800 font-semibold">✅ ¡Correcto!</p><p class="text-green-700 mt-2">${quizData[qIndex].explanation}</p>`;
+                if (!result.dataset.counted) {
+                    addPoints(5);
+                    quizCorrect++;
+                    result.dataset.counted = 'true';
+                    if (quizCorrect === quizData.length) {
+                        completeActivity('quiz');
+                        localStorage.setItem('perfectQuiz', 'true');
+                        checkBadges();
+                    }
+                }
+            } else {
+                result.className = 'mt-4 p-4 bg-red-100 border-l-4 border-red-500 rounded';
+                result.innerHTML = `<p class="text-red-800 font-semibold">❌ Incorrecto</p><p class="text-red-700 mt-2">${quizData[qIndex].explanation}</p>`;
+            }
+        }
+
+        // ===== CASOS CLÍNICOS =====
+        const casosData = [
+            {
+                caso: 'Mujer de 72 años es traída por hija quien refiere que últimos 18 meses olvida conversaciones recientes, repite preguntas múltiples veces, extravía objetos frecuentemente. Olvidó cita médica la semana pasada. Se perdió regresando del supermercado (ruta habitual). Dificultad para recordar nombres de conocidos. Preserva independencia para actividades básicas vida diaria (baño, vestido), pero hija ayuda con medicamentos y finanzas. MMSE: 22/30 (falla en orientación temporal, recuerdo diferido). Sin antecedente depresión, ACV o trauma.',
+                pregunta: '¿Diagnóstico más probable?',
+                opciones: [
+                    'Deterioro cognitivo leve amnésico',
+                    'Enfermedad de Alzheimer leve',
+                    'Depresión con pseudodemencia',
+                    'Demencia vascular'
+                ],
+                correcta: 1,
+                explicacion: 'Enfermedad de Alzheimer (EA) leve: síntoma inicial característico es amnesia episódica (olvido de eventos recientes, conversaciones, citas), seguido de desorientación espacial (perderse en rutas familiares) y anomia. Criterios: deterioro cognitivo progresivo que interfiere con actividades instrumentales, ≥2 dominios afectados (memoria + orientación espacial), inicio insidioso, progresión gradual. MMSE 20-24 = demencia leve.'
+            },
+            {
+                caso: 'Hombre de 68 años con deterioro cognitivo progresivo 2 años, predominio amnesia episódica. MMSE: 21/30. RM cerebral: atrofia hipocampal bilateral moderada, atrofia cortical temporoparietal. Familia solicita confirmación diagnóstica mediante biomarcadores. Se realiza punción lumbar.',
+                pregunta: '¿Perfil LCR esperado en Enfermedad de Alzheimer?',
+                opciones: [
+                    'Aβ42 ↑, p-tau ↓, t-tau ↓',
+                    'Aβ42 ↓, p-tau ↑, t-tau ↑',
+                    'Todos normales',
+                    'Aβ42 normal, p-tau ↑↑↑, t-tau normal'
+                ],
+                correcta: 1,
+                explicacion: 'Biomarcadores LCR en EA (sistema ATN): (A) Amiloide: Aβ42↓ (depósito extracelular β-amiloide en cerebro →disminución en LCR), (T) Tau: p-tau↑ (tau hiperfosforilada = ovillos neurofibrilares), (N) Neurodegeneración: t-tau↑ (tau total = marcador daño neuronal). Sensibilidad/especificidad >85-90%.'
+            },
+            {
+                caso: 'Mujer de 74 años con diagnóstico reciente de Enfermedad de Alzheimer leve (MMSE 22/30), biomarcadores confirmados. Sin comorbilidades cardiovasculares significativas. Familia solicita tratamiento farmacológico para retrasar progresión. Función renal/hepática normal.',
+                pregunta: '¿Tratamiento farmacológico de primera línea?',
+                opciones: [
+                    'Memantina 20 mg/día',
+                    'Donepezilo 5-10 mg/día (inhibidor acetilcolinesterasa)',
+                    'Lecanemab 10 mg/kg IV cada 2 semanas',
+                    'Ginkgo biloba 120 mg BID'
+                ],
+                correcta: 1,
+                explicacion: 'Tratamiento farmacológico EA leve-moderada: Inhibidores acetilcolinesterasa (IAChE) son primera línea. Donepezilo 5 mg/día nocturno × 4-6 semanas, luego 10 mg/día. Mecanismo: inhiben degradación acetilcolina →↑transmisión colinérgica. Beneficio: mejora cognitiva modesta (2-3 puntos MMSE), retrasa declive funcional 6-12 meses. Memantina indicada en EA moderada-severa o combinada con IAChE.'
+            },
+            {
+                caso: 'Hombre de 76 años con EA diagnosticada hace 3 años, en donepezilo 10 mg/día. Progresión a estadio moderado: MMSE 16/30, requiere asistencia para vestirse, higiene, medicamentos. Presenta episodios de agitación vespertina, deambulación nocturna, ideas de robo. Cuidador reporta carga severa.',
+                pregunta: '¿Manejo farmacológico más apropiado en este estadio?',
+                opciones: [
+                    'Continuar solo donepezilo',
+                    'Agregar memantina 10-20 mg/día + manejo conductual no farmacológico',
+                    'Suspender donepezilo, iniciar haloperidol',
+                    'Solo medidas no farmacológicas'
+                ],
+                correcta: 1,
+                explicacion: 'EA moderada (MMSE 10-19): continuar IAChE + agregar memantina (antagonista NMDA, 5 mg/día × 1 semana, incrementar 5 mg semanal hasta 20 mg/día). Combinación IAChE + memantina superior a monoterapia. Síntomas conductuales: PRIMERO medidas no farmacológicas (rutinas estructuradas, reducir estímulos, musicoterapia). Evitar antipsicóticos típicos primera línea: riesgo ACV, mortalidad (black box FDA).'
+            }
+        ];
+
+        function createCasos() {
+            const container = document.getElementById('casosContainer');
+            casosData.forEach((caso, idx) => {
+                container.innerHTML += `
+                    <div class="mb-8 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-6 border-2 border-indigo-200">
+                        <h3 class="text-xl font-bold text-indigo-700 mb-4">Caso Clínico ${idx + 1}:</h3>
+                        <div class="bg-white rounded-lg p-4 mb-4">
+                            <p class="text-gray-700 leading-relaxed">${caso.caso}</p>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-3">${caso.pregunta}</h4>
+                        <div class="space-y-2 mb-4">
+                            ${caso.opciones.map((opt, i) => `
+                                <label class="flex items-center p-3 bg-white rounded-lg hover:bg-indigo-50 cursor-pointer transition border-2 border-transparent hover:border-indigo-300">
+                                    <input type="radio" name="caso${idx}" value="${i}" class="mr-3" onchange="checkCaso(${idx}, ${i})">
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <button onclick="showCasoExplicacion(${idx})" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition mb-2">
+                            💡 Ver Explicación
+                        </button>
+                        <div id="casoResult${idx}" class="hidden"></div>
+                        <div id="casoExplicacion${idx}" class="hidden mt-4 p-4 bg-blue-100 border-l-4 border-blue-500 rounded">
+                            <p class="text-blue-800"><strong>Explicación:</strong> ${caso.explicacion}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function checkCaso(casoIdx, answer) {
+            const result = document.getElementById(`casoResult${casoIdx}`);
+            const correct = casosData[casoIdx].correcta;
+            result.classList.remove('hidden');
+            
+            if (answer === correct) {
+                result.className = 'mt-4 p-4 bg-green-100 border-l-4 border-green-500 rounded';
+                result.innerHTML = '<p class="text-green-800 font-semibold">✅ ¡Correcto! +10 puntos</p>';
+                if (!result.dataset.counted) {
+                    addPoints(10);
+                    result.dataset.counted = 'true';
+                }
+            } else {
+                result.className = 'mt-4 p-4 bg-red-100 border-l-4 border-red-500 rounded';
+                result.innerHTML = '<p class="text-red-800 font-semibold">❌ Incorrecto. Revisa la explicación.</p>';
+            }
+        }
+
+        function showCasoExplicacion(idx) {
+            const explicacion = document.getElementById(`casoExplicacion${idx}`);
+            explicacion.classList.toggle('hidden');
+            if (!explicacion.classList.contains('hidden') && !explicacion.dataset.counted) {
+                explicacion.dataset.counted = 'true';
+                if (document.querySelectorAll('[id^="casoExplicacion"]:not(.hidden)').length === casosData.length) {
+                    completeActivity('casos');
+                }
+            }
+        }
+
+        // ===== JUEGO DE MEMORIA =====
+        const memoryPairs = [
+            { id: 1, text: 'Aβ42 en LCR' },
+            { id: 1, text: '↓ Disminuido' },
+            { id: 2, text: 'p-tau en LCR' },
+            { id: 2, text: '↑ Aumentado' },
+            { id: 3, text: 'MMSE leve' },
+            { id: 3, text: '20-24 puntos' },
+            { id: 4, text: 'Donepezilo dosis' },
+            { id: 4, text: '5-10 mg/día' },
+            { id: 5, text: 'Memantina indicación' },
+            { id: 5, text: 'EA moderada-severa' },
+            { id: 6, text: 'Lecanemab ARIA-E' },
+            { id: 6, text: '12.6%' },
+            { id: 7, text: 'APOE ε4/ε4 riesgo' },
+            { id: 7, text: '15x mayor' },
+            { id: 8, text: 'Síntoma inicial EA' },
+            { id: 8, text: 'Amnesia episódica' },
+            { id: 9, text: 'RM característico' },
+            { id: 9, text: 'Atrofia hipocampal' },
+            { id: 10, text: 'IAChE mecanismo' },
+            { id: 10, text: '↑ Acetilcolina' }
+        ];
+
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let attempts = 0;
+
+        function createMemoryGame() {
+            const container = document.getElementById('memoryGame');
+            const shuffled = [...memoryPairs].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach((card, idx) => {
+                container.innerHTML += `
+                    <div id="mem${idx}" onclick="flipMemoryCard(${idx}, ${card.id})" 
+                         class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg p-4 cursor-pointer hover:scale-105 transition flex items-center justify-center text-white font-bold text-center min-h-24">
+                        <span class="hidden">${card.text}</span>
+                        <span class="text-4xl">🧠</span>
+                    </div>
+                `;
+            });
+        }
+
+        function flipMemoryCard(idx, pairId) {
+            const card = document.getElementById(`mem${idx}`);
+            if (card.classList.contains('matched') || flippedCards.length === 2) return;
+            
+            if (flippedCards.find(c => c.idx === idx)) return;
+            
+            card.querySelector('span.hidden').classList.remove('hidden');
+            card.querySelector('span:not(.hidden)').classList.add('hidden');
+            card.classList.add('bg-yellow-400');
+            
+            flippedCards.push({ idx, pairId, element: card });
+            
+            if (flippedCards.length === 2) {
+                attempts++;
+                document.getElementById('attemptCount').textContent = attempts;
+                
+                setTimeout(() => {
+                    if (flippedCards[0].pairId === flippedCards[1].pairId) {
+                        flippedCards.forEach(c => {
+                            c.element.classList.add('matched', 'bg-green-500');
+                            c.element.onclick = null;
+                        });
+                        matchedPairs++;
+                        document.getElementById('matchCount').textContent = matchedPairs;
+                        addPoints(5);
+                        
+                        if (matchedPairs === 10) {
+                            completeActivity('memoria');
+                            showNotification('🎉 ¡Completaste el juego de memoria! +20 puntos');
+                        }
+                    } else {
+                        flippedCards.forEach(c => {
+                            c.element.querySelector('span:first-child').classList.add('hidden');
+                            c.element.querySelector('span:last-child').classList.remove('hidden');
+                            c.element.classList.remove('bg-yellow-400');
+                        });
+                    }
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+
+        function resetMemoryGame() {
+            document.getElementById('memoryGame').innerHTML = '';
+            matchedPairs = 0;
+            attempts = 0;
+            flippedCards = [];
+            document.getElementById('matchCount').textContent = '0';
+            document.getElementById('attemptCount').textContent = '0';
+            createMemoryGame();
+        }
+
+        // ===== ÁRBOL DE DECISIONES =====
+        function createDecisionTree() {
+            const container = document.getElementById('decisionTree');
+            let currentStep = 0;
+            
+            const steps = [
+                {
+                    question: 'Paciente de 70 años con quejas de memoria. Primer paso:',
+                    options: [
+                        { text: 'Historia clínica detallada + examen cognitivo (MMSE/MoCA)', next: 1, correct: true },
+                        { text: 'RM cerebral inmediata', next: -1 },
+                        { text: 'Iniciar donepezilo', next: -1 },
+                        { text: 'Enviar a psiquiatría', next: -1 }
+                    ]
+                },
+                {
+                    question: 'MMSE: 22/30, interferencia funcional instrumental confirmada. Siguiente paso:',
+                    options: [
+                        { text: 'Laboratorios (TSH, B12, biometría, química) + neuroimagen', next: 2, correct: true },
+                        { text: 'Diagnóstico definitivo de Alzheimer', next: -1 },
+                        { text: 'Iniciar tratamiento empírico', next: -1 },
+                        { text: 'Observar y reevaluar en 6 meses', next: -1 }
+                    ]
+                },
+                {
+                    question: 'Laboratorios normales. RM: atrofia hipocampal bilateral. Siguiente paso:',
+                    options: [
+                        { text: 'Considerar biomarcadores (LCR o PET amiloide) para confirmación', next: 3, correct: true },
+                        { text: 'Diagnóstico clínico suficiente, iniciar tratamiento', next: 3, correct: true },
+                        { text: 'Repetir MMSE en 1 mes', next: -1 },
+                        { text: 'Biopsia cerebral', next: -1 }
+                    ]
+                },
+                {
+                    question: 'Diagnóstico: EA leve. Tratamiento inicial:',
+                    options: [
+                        { text: 'Inhibidor acetilcolinesterasa (Donepezilo 5-10 mg/día)', next: 4, correct: true },
+                        { text: 'Memantina 20 mg/día', next: -1 },
+                        { text: 'Lecanemab IV', next: -1 },
+                        { text: 'Solo medidas no farmacológicas', next: -1 }
+                    ]
+                },
+                {
+                    question: '¡Diagnóstico y tratamiento correctos! ¿Qué más incluir?',
+                    options: [
+                        { text: 'Educación familia, medidas no farmacológicas, seguimiento, planificación anticipada', next: 5, correct: true },
+                        { text: 'Solo seguimiento médico', next: -1 },
+                        { text: 'Agregar múltiples fármacos', next: -1 }
+                    ]
+                }
+            ];
+            
+            function renderStep(stepIndex) {
+                if (stepIndex === 5) {
+                    container.innerHTML = `
+                        <div class="bg-green-100 border-l-4 border-green-500 p-6 rounded-lg">
+                            <h3 class="text-2xl font-bold text-green-700 mb-4">🎉 ¡Excelente! Árbol completado</h3>
+                            <p class="text-green-800 mb-4">Has navegado correctamente el protocolo diagnóstico y terapéutico de Alzheimer.</p>
+                            <button onclick="location.reload()" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition">
+                                🔄 Reiniciar Árbol
+                            </button>
+                        </div>
+                    `;
+                    completeActivity('arbol');
+                    addPoints(25);
+                    return;
+                }
+                
+                if (stepIndex === -1) {
+                    container.innerHTML = `
+                        <div class="bg-red-100 border-l-4 border-red-500 p-6 rounded-lg">
+                            <h3 class="text-xl font-bold text-red-700 mb-4">❌ Opción incorrecta</h3>
+                            <p class="text-red-800 mb-4">Revisa el protocolo y vuelve a intentar.</p>
+                            <button onclick="location.reload()" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition">
+                                🔄 Reiniciar
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const step = steps[stepIndex];
+                container.innerHTML = `
+                    <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-6">
+                        <div class="mb-4">
+                            <span class="bg-indigo-600 text-white px-3 py-1 rounded-full text-sm font-bold">Paso ${stepIndex + 1} de ${steps.length}</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">${step.question}</h3>
+                        <div class="space-y-3">
+                            ${step.options.map((opt, i) => `
+                                <button onclick="renderDecisionStep(${opt.next})" 
+                                        class="w-full text-left p-4 bg-white rounded-lg hover:bg-indigo-50 transition border-2 border-gray-200 hover:border-indigo-400 font-semibold">
+                                    ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            window.renderDecisionStep = renderStep;
+            renderStep(0);
+        }
+
+        // ===== DIAGNÓSTICO DIFERENCIAL =====
+        const diagnosisOptions = [
+            { id: 1, text: 'Enfermedad de Alzheimer leve', correct: 1 },
+            { id: 2, text: 'Deterioro cognitivo leve amnésico', correct: 2 },
+            { id: 3, text: 'Depresión con pseudodemencia', correct: 3 },
+            { id: 4, text: 'Demencia vascular', correct: 4 }
+        ];
+
+        function createDiagnosisDragDrop() {
+            const optionsContainer = document.getElementById('diagnosisOptions');
+            const shuffled = [...diagnosisOptions].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(option => {
+                optionsContainer.innerHTML += `
+                    <div id="diag${option.id}" draggable="true" ondragstart="drag(event)" 
+                         class="draggable bg-indigo-100 border-2 border-indigo-300 rounded-lg p-4 cursor-grab hover:bg-indigo-200 transition"
+                         data-correct="${option.correct}">
+                        ${option.text}
+                    </div>
+                `;
+            });
+            
+            const orderContainer = document.getElementById('diagnosisOrder');
+            orderContainer.ondragover = allowDrop;
+            orderContainer.ondrop = drop;
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drag-over');
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drag-over');
+            const data = ev.dataTransfer.getData("text");
+            const element = document.getElementById(data);
+            
+            if (ev.target.id === 'diagnosisOrder' || ev.target.closest('#diagnosisOrder')) {
+                document.getElementById('diagnosisOrder').appendChild(element);
+            }
+        }
+
+        function checkDiagnosisOrder() {
+            const orderContainer = document.getElementById('diagnosisOrder');
+            const items = Array.from(orderContainer.children);
+            const resultDiv = document.getElementById('diagnosisResult');
+            
+            if (items.length !== 4) {
+                resultDiv.innerHTML = '<div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded"><p class="text-yellow-800">⚠️ Debes colocar todas las opciones en orden.</p></div>';
+                return;
+            }
+            
+            let correct = true;
+            items.forEach((item, index) => {
+                const correctPosition = parseInt(item.dataset.correct);
+                if (correctPosition !== index + 1) correct = false;
+            });
+            
+            if (correct) {
+                resultDiv.innerHTML = `
+                    <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded">
+                        <p class="text-green-800 font-semibold">✅ ¡Perfecto! Orden correcto:</p>
+                        <ol class="mt-2 text-green-700 list-decimal list-inside">
+                            <li><strong>Enfermedad de Alzheimer leve:</strong> Amnesia episódica + desorientación espacial + interferencia funcional instrumental + MMSE 20-24</li>
+                            <li><strong>Deterioro cognitivo leve:</strong> Quejas cognitivas pero SIN interferencia funcional significativa</li>
+                            <li><strong>Depresión con pseudodemencia:</strong> Inicio más agudo, quejas subjetivas exageradas, falta esfuerzo en pruebas</li>
+                            <li><strong>Demencia vascular:</strong> Factores de riesgo vascular, progresión escalonada, infartos en neuroimagen</li>
+                        </ol>
+                    </div>
+                `;
+                completeActivity('diferencial');
+                addPoints(15);
+            } else {
+                resultDiv.innerHTML = '<div class="bg-red-100 border-l-4 border-red-500 p-4 rounded"><p class="text-red-800 font-semibold">❌ Orden incorrecto. Revisa los criterios diagnósticos.</p></div>';
+            }
+        }
+
+        // ===== QUIZ CRONOMETRADO =====
+        const timedQuestions = [
+            {
+                question: 'Hombre de 54 años con deterioro cognitivo progresivo 2 años. Amnesia severa, desorientación, hermano y madre con demencia <60 años. MMSE: 19/30. ¿Mutación más probable?',
+                options: ['Mutación PSEN1 (presenilina 1); autosómica dominante', 'Mutación APOE ε4; autosómica recesiva', 'Expansión C9orf72', 'Mutación esporádica'],
+                correct: 0
+            },
+            {
+                question: 'Mujer de 61 años con dificultad visual progresiva, examen oftalmológico normal. Choca con objetos, dificultad leer. RM: atrofia occipitoparietal. PET amiloide: positivo. ¿Diagnóstico?',
+                options: ['Degeneración macular', 'ACV occipital bilateral', 'Atrofia cortical posterior (síndrome de Benson); Alzheimer 80%', 'DCL con parkinsonismo'],
+                correct: 2
+            },
+            {
+                question: 'Síndrome de Down 48 años con trisomía 21. ¿Riesgo de desarrollar Alzheimer?',
+                options: ['Riesgo igual a población general', 'Riesgo 50% a los 60 años', 'Riesgo >90% a los 60 años; neuropatología universal a los 40 años', 'Sin riesgo aumentado'],
+                correct: 2
+            },
+            {
+                question: 'Mujer de 68 años, EA leve, PET amiloide+, APOE ε4/ε4. Candidata lecanemab. ¿Información correcta?',
+                options: ['Reduce declive 27%; ARIA-E 12.6%, mayor riesgo APOE ε4/ε4; requiere RM monitoreo', 'Cura Alzheimer', 'Solo EA severa', 'Aumenta amiloide'],
+                correct: 0
+            },
+            {
+                question: 'Hombre de 76 años, EA moderada (MMSE 16/30), donepezilo 10mg/día. Agitación vespertina, deambulación nocturna. ¿Manejo apropiado?',
+                options: ['Continuar solo donepezilo', 'Agregar memantina + manejo conductual no farmacológico', 'Suspender donepezilo, iniciar haloperidol', 'Solo medidas no farmacológicas'],
+                correct: 1
+            }
+        ];
+
+        let timerInterval;
+        let timeLeft = 600;
+        let currentTimedQ = 0;
+        let timedCorrect = 0;
+
+        function startTimedQuiz() {
+            document.getElementById('startTimedQuiz').style.display = 'none';
+            timeLeft = 600;
+            currentTimedQ = 0;
+            timedCorrect = 0;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timerDisplay').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    endTimedQuiz();
+                }
+            }, 1000);
+            
+            showTimedQuestion(0);
+        }
+
+        function showTimedQuestion(qIdx) {
+            if (qIdx >= timedQuestions.length) {
+                endTimedQuiz();
+                return;
+            }
+            
+            currentTimedQ = qIdx + 1;
+            document.getElementById('timedCurrentQ').textContent = currentTimedQ;
+            
+            const q = timedQuestions[qIdx];
+            const container = document.getElementById('timedQuizContainer');
+            container.innerHTML = `
+                <div class="bg-gray-50 rounded-xl p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">${q.question}</h3>
+                    <div class="space-y-3">
+                        ${q.options.map((opt, i) => `
+                            <button onclick="answerTimedQuestion(${qIdx}, ${i})" 
+                                    class="w-full text-left p-4 bg-white rounded-lg hover:bg-indigo-50 transition border-2 border-gray-200 hover:border-indigo-400">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerTimedQuestion(qIdx, answer) {
+            if (answer === timedQuestions[qIdx].correct) {
+                timedCorrect++;
+                showNotification('✅ Correcto');
+            } else {
+                showNotification('❌ Incorrecto');
+            }
+            setTimeout(() => showTimedQuestion(qIdx + 1), 500);
+        }
+
+        function endTimedQuiz() {
+            clearInterval(timerInterval);
+            const container = document.getElementById('timedQuizContainer');
+            const percentage = (timedCorrect / timedQuestions.length) * 100;
+            
+            container.innerHTML = `
+                <div class="bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl p-8 text-center">
+                    <h3 class="text-3xl font-bold text-indigo-700 mb-4">⏱️ Quiz Finalizado</h3>
+                    <div class="text-6xl font-bold text-indigo-600 mb-4">${timedCorrect}/5</div>
+                    <p class="text-xl text-gray-700 mb-6">Porcentaje: ${percentage.toFixed(0)}%</p>
+                    <p class="text-gray-600">${percentage >= 80 ? '🎉 ¡Excelente desempeño!' : percentage >= 60 ? '👍 Buen trabajo' : '📚 Sigue estudiando'}</p>
+                </div>
+            `;
+            
+            completeActivity('cronometrado');
+            addPoints(timedCorrect * 5);
+            localStorage.setItem('speedster', 'true');
+            checkBadges();
+        }
+
+        // ===== VERDADERO/FALSO =====
+        const trueFalseData = [
+            { statement: 'El síntoma inicial más característico de Alzheimer es la amnesia episódica', answer: true },
+            { statement: 'En Alzheimer, el Aβ42 en LCR está aumentado', answer: false },
+            { statement: 'El p-tau en LCR está elevado en Alzheimer', answer: true },
+            { statement: 'Un MMSE de 22/30 sugiere Alzheimer moderado', answer: false },
+            { statement: 'Donepezilo es el tratamiento de primera línea para EA leve-moderada', answer: true },
+            { statement: 'Memantina está indicada como primera línea en EA leve', answer: false },
+            { statement: 'Lecanemab reduce el declive cognitivo en 27% a 18 meses', answer: true },
+            { statement: 'APOE ε4/ε4 homocigotos tienen 15 veces más riesgo de EA', answer: true },
+            { statement: 'La atrofia hipocampal bilateral es característica en RM de Alzheimer', answer: true },
+            { statement: 'Los antipsicóticos típicos son primera línea para agitación en EA', answer: false },
+            { statement: 'El Síndrome de Down tiene >90% riesgo de EA a los 60 años', answer: true },
+            { statement: 'PSEN1 es el gen autosómico dominante más común en EA familiar', answer: true },
+            { statement: 'El deterioro cognitivo leve siempre progresa a demencia', answer: false },
+            { statement: 'Lecanemab tiene mayor riesgo ARIA-E en APOE ε4/ε4', answer: true },
+            { statement: 'La combinación IAChE + memantina es superior a monoterapia en EA moderada', answer: true },
+            { statement: 'El MMSE <10 indica Alzheimer leve', answer: false },
+            { statement: 'Rivastigmina puede administrarse en parche transdérmico', answer: true },
+            { statement: 'PET amiloide positivo confirma 100% diagnóstico de Alzheimer', answer: false },
+            { statement: 'Las medidas no farmacológicas deben intentarse antes de antipsicóticos en SCPD', answer: true },
+            { statement: 'Donanemab tiene menor riesgo ARIA-E que lecanemab', answer: false }
+        ];
+
+        let currentTF = 0;
+        let streak = 0;
+        let tfCorrect = 0;
+
+        function createTrueFalse() {
+            showTFQuestion(0);
+        }
+
+        function showTFQuestion(idx) {
+            if (idx >= trueFalseData.length) {
+                const container = document.getElementById('truefalseContainer');
+                container.innerHTML = `
+                    <div class="bg-green-100 border-l-4 border-green-500 p-6 rounded-lg text-center">
+                        <h3 class="text-2xl font-bold text-green-700 mb-4">🎉 ¡Completaste todas las preguntas!</h3>
+                        <p class="text-xl text-green-800 mb-2">Correctas: ${tfCorrect}/20</p>
+                        <p class="text-lg text-green-700">Mejor racha: ${Math.max(streak, parseInt(document.getElementById('streakCount').textContent))}</p>
+                    </div>
+                `;
+                completeActivity('verdadero');
+                addPoints(tfCorrect * 2);
+                return;
+            }
+            
+            currentTF = idx;
+            const q = trueFalseData[idx];
+            const container = document.getElementById('truefalseContainer');
+            
+            container.innerHTML = `
+                <div class="bg-gray-50 rounded-xl p-6">
+                    <div class="mb-4 text-sm text-gray-600">Pregunta ${idx + 1} de ${trueFalseData.length}</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">${q.statement}</h3>
+                    <div class="flex gap-4 justify-center">
+                        <button onclick="answerTF(true)" class="bg-green-500 hover:bg-green-600 text-white px-12 py-4 rounded-xl font-bold text-xl transition hover:scale-105">
+                            ✅ VERDADERO
+                        </button>
+                        <button onclick="answerTF(false)" class="bg-red-500 hover:bg-red-600 text-white px-12 py-4 rounded-xl font-bold text-xl transition hover:scale-105">
+                            ❌ FALSO
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerTF(answer) {
+            const correct = trueFalseData[currentTF].answer;
+            
+            if (answer === correct) {
+                streak++;
+                tfCorrect++;
+                showNotification('✅ Correcto! Racha: ' + streak);
+            } else {
+                streak = 0;
+                showNotification('❌ Incorrecto');
+            }
+            
+            document.getElementById('streakCount').textContent = streak;
+            document.getElementById('correctCount').textContent = tfCorrect;
+            
+            setTimeout(() => showTFQuestion(currentTF + 1), 800);
+        }
+
+        // ===== TABLA COMPARATIVA =====
+        const tableData = [
+            { caracteristica: 'Edad inicio típica', alzheimer: '>65 años', dft: '', dcl: '' },
+            { caracteristica: 'Síntoma inicial', alzheimer: '', dft: 'Cambios conductuales', dcl: 'Fluctuaciones cognitivas' },
+            { caracteristica: 'Memoria episódica', alzheimer: 'Afectada temprano', dft: 'Preservada inicialmente', dcl: '' },
+            { caracteristica: 'Alucinaciones visuales', alzheimer: '', dft: 'Raras', dcl: 'Recurrentes, vívidas' },
+            { caracteristica: 'Parkinsonismo', alzheimer: 'Ausente/tardío', dft: '', dcl: 'Espontáneo, temprano' },
+            { caracteristica: 'Atrofia RM', alzheimer: '', dft: 'Frontal/temporal anterior', dcl: 'Variable, preserva hipocampo' },
+            { caracteristica: 'Tratamiento primera línea', alzheimer: 'IAChE (donepezilo)', dft: '', dcl: 'Rivastigmina' }
+        ];
+
+        const tableAnswers = {
+            'dft-0': '45-65 años',
+            'dcl-0': '60-75 años',
+            'alzheimer-1': 'Amnesia episódica',
+            'dcl-2': 'Relativamente preservada',
+            'alzheimer-3': 'Raras/tardías',
+            'dft-4': 'Ausente',
+            'alzheimer-5': 'Hipocampal bilateral',
+            'dft-6': 'Sintomático (sin IAChE)'
+        };
+
+        function createTable() {
+            const tbody = document.getElementById('tableBody');
+            tableData.forEach((row, idx) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="border border-gray-300 p-3 font-semibold bg-gray-100">${row.caracteristica}</td>
+                        <td class="border border-gray-300 p-3">${row.alzheimer || `<input type="text" id="alzheimer-${idx}" class="w-full p-2 border rounded" placeholder="Completa...">`}</td>
+                        <td class="border border-gray-300 p-3">${row.dft || `<input type="text" id="dft-${idx}" class="w-full p-2 border rounded" placeholder="Completa...">`}</td>
+                        <td class="border border-gray-300 p-3">${row.dcl || `<input type="text" id="dcl-${idx}" class="w-full p-2 border rounded" placeholder="Completa...">`}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function checkTable() {
+            let correct = 0;
+            let total = Object.keys(tableAnswers).length;
+            
+            for (let key in tableAnswers) {
+                const input = document.getElementById(key);
+                if (input) {
+                    const userAnswer = input.value.toLowerCase().trim();
+                    const correctAnswer = tableAnswers[key].toLowerCase();
+                    
+                    if (userAnswer.includes(correctAnswer.split(' ')[0]) || correctAnswer.includes(userAnswer)) {
+                        input.classList.add('bg-green-100', 'border-green-500');
+                        input.classList.remove('bg-red-100', 'border-red-500');
+                        correct++;
+                    } else {
+                        input.classList.add('bg-red-100', 'border-red-500');
+                        input.classList.remove('bg-green-100', 'border-green-500');
+                    }
+                }
+            }
+            
+            const result = document.getElementById('tableResult');
+            const percentage = (correct / total) * 100;
+            
+            if (percentage === 100) {
+                result.innerHTML = `
+                    <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded">
+                        <p class="text-green-800 font-semibold">✅ ¡Perfecto! ${correct}/${total} correctas</p>
+                    </div>
+                `;
+                completeActivity('tablas');
+                addPoints(20);
+            } else {
+                result.innerHTML = `
+                    <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded">
+                        <p class="text-yellow-800 font-semibold">Correctas: ${correct}/${total} (${percentage.toFixed(0)}%)</p>
+                        <p class="text-yellow-700 text-sm mt-2">Las casillas incorrectas están marcadas en rojo</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ===== CASO PROGRESIVO =====
+        function createProgressiveCase() {
+            const container = document.getElementById('progressiveCaseContainer');
+            let stage = 0;
+            let outcome = { points: 0, errors: 0 };
+            
+            const stages = [
+                {
+                    text: 'Mujer de 72 años acude a consulta por olvidos últimos 18 meses. Familia confirma que olvida conversaciones, repite preguntas. ¿Primera acción?',
+                    options: [
+                        { text: 'Historia clínica detallada + MMSE', next: 1, points: 10, correct: true },
+                        { text: 'Iniciar donepezilo empírico', next: -1, error: true },
+                        { text: 'Solicitar solo RM', next: -1, error: true }
+                    ]
+                },
+                {
+                    text: 'MMSE: 22/30. Olvida conversaciones, se perdió en ruta habitual, requiere ayuda con medicamentos. ¿Siguiente paso?',
+                    options: [
+                        { text: 'Laboratorios (TSH, B12, BH, QS) + RM cerebral', next: 2, points: 10, correct: true },
+                        { text: 'Diagnóstico clínico, iniciar tratamiento', next: -1, error: true },
+                        { text: 'Observar 6 meses más', next: -1, error: true }
+                    ]
+                },
+                {
+                    text: 'Laboratorios normales. RM: atrofia hipocampal bilateral, temporoparietal. Diagnóstico: EA leve. ¿Tratamiento?',
+                    options: [
+                        { text: 'Donepezilo 5 mg/día nocturno, titular a 10 mg', next: 3, points: 15, correct: true },
+                        { text: 'Memantina 20 mg/día', next: -1, error: true },
+                        { text: 'Solo medidas no farmacológicas', next: -1, error: true }
+                    ]
+                },
+                {
+                    text: '3 años después: MMSE 16/30 (moderado), agitación vespertina, deambulación nocturna. ¿Ajuste tratamiento?',
+                    options: [
+                        { text: 'Agregar memantina + manejo conductual no farmacológico', next: 4, points: 15, correct: true },
+                        { text: 'Suspender donepezilo, iniciar haloperidol', next: -1, error: true },
+                        { text: 'Aumentar solo donepezilo a 20 mg', next: -1, error: true }
+                    ]
+                }
+            ];
+            
+            function renderStage(stageIdx) {
+                if (stageIdx === -1) {
+                    container.innerHTML = `
+                        <div class="bg-red-100 border-l-4 border-red-500 p-6 rounded-lg">
+                            <h3 class="text-xl font-bold text-red-700 mb-4">❌ Decisión incorrecta</h3>
+                            <p class="text-red-800 mb-4">El manejo no fue óptimo. Puntos finales: ${outcome.points}</p>
+                            <button onclick="location.reload()" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition">
+                                🔄 Reiniciar Caso
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                if (stageIdx >= stages.length) {
+                    container.innerHTML = `
+                        <div class="bg-green-100 border-l-4 border-green-500 p-6 rounded-lg">
+                            <h3 class="text-2xl font-bold text-green-700 mb-4">🎉 ¡Caso completado exitosamente!</h3>
+                            <p class="text-green-800 mb-2">Manejo óptimo del paciente con Alzheimer</p>
+                            <p class="text-xl font-bold text-green-700 mb-4">Puntos ganados: ${outcome.points}</p>
+                            <div class="text-sm text-green-600 mt-4">
+                                <p>✅ Historia y evaluación cognitiva inicial</p>
+                                <p>✅ Estudios complementarios apropiados</p>
+                                <p>✅ Tratamiento farmacológico correcto</p>
+                                <p>✅ Ajuste según evolución</p>
+                            </div>
+                        </div>
+                    `;
+                    completeActivity('progresivo');
+                    addPoints(outcome.points);
+                    return;
+                }
+                
+                const stage = stages[stageIdx];
+                container.innerHTML = `
+                    <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-6">
+                        <div class="mb-4">
+                            <span class="bg-purple-600 text-white px-3 py-1 rounded-full text-sm font-bold">Etapa ${stageIdx + 1} de ${stages.length}</span>
+                            <span class="ml-3 text-purple-700 font-semibold">Puntos: ${outcome.points}</span>
+                        </div>
+                        <p class="text-lg text-gray-800 mb-6 leading-relaxed">${stage.text}</p>
+                        <div class="space-y-3">
+                            ${stage.options.map(opt => `
+                                <button onclick="progressCase(${opt.next}, ${opt.points || 0}, ${opt.error || false})" 
+                                        class="w-full text-left p-4 bg-white rounded-lg hover:bg-purple-50 transition border-2 border-purple-200 hover:border-purple-400 font-semibold">
+                                    ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            window.progressCase = function(next, points, isError) {
+                if (isError) {
+                    outcome.errors++;
+                }
+                outcome.points += points;
+                renderStage(next);
+            };
+            
+            renderStage(0);
+        }
+
+        // ===== PROTOCOLO DRAG & DROP =====
+        const protocolSteps = [
+            { id: 1, text: '1. Historia clínica detallada + examen cognitivo (MMSE/MoCA)', order: 1 },
+            { id: 2, text: '2. Evaluación funcional (AVD básicas e instrumentales)', order: 2 },
+            { id: 3, text: '3. Laboratorios: TSH, B12, BH, QS, serología (descartar causas reversibles)', order: 3 },
+            { id: 4, text: '4. Neuroimagen: RM cerebral (atrofia hipocampal, descartar vascular)', order: 4 },
+            { id: 5, text: '5. Considerar biomarcadores (LCR o PET amiloide) si diagnóstico incierto', order: 5 },
+            { id: 6, text: '6. Diagnóstico: criterios NIA-AA (clínico + biomarcadores)', order: 6 },
+            { id: 7, text: '7. Tratamiento: IAChE (leve-moderado), memantina (moderado-severo)', order: 7 },
+            { id: 8, text: '8. Educación familia, planificación anticipada cuidados', order: 8 },
+            { id: 9, text: '9. Seguimiento periódico, manejo SCPD, soporte cuidadores', order: 9 }
+        ];
+
+        function createProtocol() {
+            const stepsContainer = document.getElementById('protocolSteps');
+            const shuffled = [...protocolSteps].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(step => {
+                stepsContainer.innerHTML += `
+                    <div id="prot${step.id}" draggable="true" ondragstart="drag(event)" 
+                         class="draggable bg-blue-100 border-2 border-blue-300 rounded-lg p-3 cursor-grab hover:bg-blue-200 transition text-sm"
+                         data-order="${step.order}">
+                        ${step.text}
+                    </div>
+                `;
+            });
+            
+            const orderContainer = document.getElementById('protocolOrder');
+            orderContainer.ondragover = allowDrop;
+            orderContainer.ondrop = drop;
+        }
+
+        function checkProtocol() {
+            const orderContainer = document.getElementById('protocolOrder');
+            const items = Array.from(orderContainer.children);
+            const resultDiv = document.getElementById('protocolResult');
+            
+            if (items.length !== protocolSteps.length) {
+                resultDiv.innerHTML = '<div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded"><p class="text-yellow-800">⚠️ Debes colocar todos los pasos en orden.</p></div>';
+                return;
+            }
+            
+            let correct = true;
+            items.forEach((item, index) => {
+                const correctOrder = parseInt(item.dataset.order);
+                if (correctOrder !== index + 1) correct = false;
+            });
+            
+            if (correct) {
+                resultDiv.innerHTML = `
+                    <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded">
+                        <p class="text-green-800 font-semibold">✅ ¡Perfecto! Orden correcto del protocolo diagnóstico y terapéutico.</p>
+                    </div>
+                `;
+                completeActivity('protocolo');
+                addPoints(20);
+            } else {
+                resultDiv.innerHTML = '<div class="bg-red-100 border-l-4 border-red-500 p-4 rounded"><p class="text-red-800 font-semibold">❌ Orden incorrecto. Revisa el protocolo estándar.</p></div>';
+            }
+        }
+
+        // ===== INICIALIZACIÓN =====
+        window.onload = function() {
+            createFlashcards();
+            createQuiz();
+            createCasos();
+            createMemoryGame();
+            createDecisionTree();
+            createDiagnosisDragDrop();
+            createTrueFalse();
+            createTable();
+            createProgressiveCase();
+            createProtocol();
+            checkBadges();
+            showTab('resumen');
+        };
+    </script>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>
