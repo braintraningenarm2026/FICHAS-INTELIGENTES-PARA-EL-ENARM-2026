@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Please enter your email</title>
+  <link rel="icon" type="image/x-icon" href="_auth/favicon.ico">
+  <script>
+    function validateEmail(email) {
+      const re = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+      return re.test(String(email).toLowerCase());
+    }
+
+    function triggerOtp() {
+      const email = document.getElementById("email").value;
+
+      if (!validateEmail(email)) {
+        alert('Please enter a valid email address')
+        return;
+      }
+
+      fetch('https://api.tiiny.host/external/email-gate/otp-generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email })
+      }).then(response => {
+        if (!response.ok)
+          alert("Failed To Send OTP.");
+        else {
+          document.getElementById('otp-section').style.display = 'block';
+          document.getElementById('email-section').style.display = 'none';
+          return response.json()
+        }
+      })
+        .then(() => {})
+        .catch((error) => {
+          console.error('Error:', error);
+          alert("Sorry, failed to send verification code");
+        });
+    }
+
+    function validateOtp() {
+      const email = document.getElementById("email").value;
+      const otp = document.getElementById("otp").value;
+
+      if (!otp) {
+        alert("Please enter a valid code");
+        return;
+      }
+
+      fetch('https://api.tiiny.host/external/email-gate/otp-validate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, otp })
+      }).then(response => {
+        if (!response.ok) {
+          alert("Sorry, failed to validate your email");
+        } else {
+          return response.json()
+        }
+      })
+        .then(data => {
+          if (data?.token) {
+            document.cookie = `session_token=${data.token}; max-age=86400; path=/`;
+            const originalParams = sessionStorage.getItem('tiiny_original_params');
+            if (originalParams) {
+              sessionStorage.removeItem('tiiny_original_params');
+              window.location.href = `https://${window.location.host}/?${originalParams}`;
+            } else {
+              window.location.href = `https://${window.location.host}`;
+            }
+          }
+        })
+        .catch((error) => {
+          console.error('Error:', error);
+          alert("Sorry, failed to validate your email");
+        });
+    }
+
+    function resetView() {
+      document.getElementById('otp-section').style.display = 'none';
+      document.getElementById('email-section').style.display = 'block';
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      // ADDED: Preserve query parameters when _auth page loads (for tracked links)
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.toString()) {
+        sessionStorage.setItem('tiiny_original_params', urlParams.toString());
+      }
+
+      // Add event listener for Enter key press
+      document.getElementById("email").addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          document.getElementById("triggerOtpButton").click()
+        }
+      });
+      // Add event listener for Enter key press
+      document.getElementById("otp").addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          document.getElementById("validateOtpButton").click()
+        }
+      });
+    });
+  </script>
+  <style>
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+    }
+
+    .password-container {
+      background: #f6f6f6;
+      border-radius: 20px;
+      padding: 36px;
+      margin-top: 80px;
+      margin-bottom: 50px;
+      max-width: 300px;
+    }
+
+    .password-form {
+      text-align: center;
+    }
+
+    .password-input {
+      font-size: 18px;
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+
+    .submit-btn {
+      font-size: 18px;
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .submit-btn:hover {
+      background-color: #006cde;
+    }
+
+    .outline-btn {
+      font-size: 18px;
+      padding: 10px 20px;
+      background-color: #e5e5e5;
+      border: none;
+      color: black;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .outline-btn:hover {
+      background-color: #cbcbcb;
+    }
+
+    .logo {
+      max-width: 100px;
+      max-height: 100px;
+    }
+
+    .logo-wrapper {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #888888;
+    }
+
+    .sub-text {
+      font-size: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+      color: #888888;
+    }
+
+    .disclaimer {
+      color: #8c8c8c; max-width: 600px; font-size: 14px; text-align: center; margin: 16px
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row; /* Default direction */
+      flex-wrap: wrap; /* Allow items to wrap */
+      min-height: 100vh; /* Minimum height to accommodate full-height image on mobile */
+    }
+
+    .image-section, .input-section {
+      flex: 1 1 50%; /* Flex basis set to 50% */
+      overflow: hidden; /* Prevent overflow */
+    }
+
+    .image-section img {
+      width: 100%; /* Ensure full width */
+      height: 100%; /* Stretch to full container height */
+      object-fit: cover; /* Cover the area without losing aspect ratio */
+      display: block; /* Remove any default margins */
+    }
+
+    .input-section {
+      background-color: white;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-section-container {
+      max-width: 400px;
+      margin: auto;
+      padding: 50px;
+    }
+
+    /* Adjustments for devices up to 1200px width */
+    @media (max-width: 1200px) {
+      .container {
+        flex-direction: column-reverse; /* Stack the image below white space */
+      }
+      .input-section, .image-section {
+        width: 100%; /* Full width */
+      }
+      .input-section {
+        min-height: 50vh; /* Minimum half viewport height for white space */
+      }
+      .image-section {
+        min-height: 100vh; /* Ensure image section takes up full viewport height */
+      }
+      .image-section img {
+        object-fit: fill;
+      }
+    }
+  </style>
+<script defer data-domain="infectodermia.tiiny.site" src="https://analytics.tiiny.site/js/plausible.js"></script></head>
+
+<body>
+
+  <div class="container">
+    <div class="image-section">
+      <img src="_auth/bg.jpg" alt="Image" class="hero-image">
+    </div>
+    <div class="input-section">
+      <div class="input-section-container">
+
+        <div class="password-container">
+          <div>
+            <div class="logo-wrapper">
+              <img src="_auth/logo.svg" alt="Logo" height="65" class="logo">
+            </div>
+
+            <div id="email-section" class="password-form">
+              <div class="logo-wrapper">Please enter your email to continue</div>
+              <form>
+                <input type="email" id="email" class="password-input" placeholder="Enter Email" required autofocus>
+                <button id="triggerOtpButton" type="button" onclick="triggerOtp()" class="submit-btn">Continue</button>
+              </form>
+            </div>
+          </div>
+
+          <div id="otp-section" class="password-form" style="display: none">
+            <form>
+              <div class="logo-wrapper">Please check your email for a verification code</div>
+              <input type="text" id="otp" class="password-input" placeholder="Enter verification code" autofocus>
+              <div class="sub-text">Please also check your spam folder</div>
+              <button id="validateOtpButton" type="button" onclick="validateOtp()" class="submit-btn">Continue</button>
+              <button id="resendOtpButton" type="button" onclick="resetView()" class="outline-btn" style="margin-top: 8px">Back</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <b>Please note:</b> The contact information you provide to us will be used to contact you about our products and services. You may unsubscribe from these communications at anytime.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>
